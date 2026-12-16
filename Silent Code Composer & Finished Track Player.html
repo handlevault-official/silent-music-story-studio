@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silent Code Composer — Tiny Joy Beats &amp; Tiny Love Track</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-main: #090c12;
+      --bg-panel: #111622;
+      --bg-card: #161d2d;
+      --border: #252f44;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --joy-accent: #fb7185;
+      --love-accent: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; border: none; background: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: #0d121d;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .studio-logo {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .silent-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+    .channel-switcher {
+      display: flex;
+      background: #080b11;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .ch-btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      transition: 0.15s;
+    }
+    .ch-btn.active-joy {
+      background: rgba(251, 113, 133, 0.2);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.5);
+    }
+    .ch-btn.active-love {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    /* Status Strip */
+    .status-strip {
+      background: rgba(52, 211, 153, 0.1);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.28);
+      color: #a7f3d0;
+      padding: 9px 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      padding: 18px 20px;
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255,255,255,0.015);
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .panel-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .field-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .field-box select {
+      width: 100%;
+      background: #131926;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: #f8fafc;
+      font-size: 12px;
+    }
+
+    .story-banner {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .story-banner-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+    .story-banner-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .btn-compose {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      color: #060911;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-compose:hover { opacity: 0.94; }
+    .btn-compose:active { transform: scale(0.99); }
+
+    .progress-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+      transition: width 0.2s;
+    }
+
+    /* Finished Track Player */
+    .finished-player {
+      background: #0b0f19;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .finished-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .finished-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+    .finished-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    audio {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 540px) {
+      .action-row { grid-template-columns: 1fr; }
+    }
+    .btn-action {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #182032;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .btn-action:hover { background: #222d44; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #090c12;
+      border: none;
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #f43f5e, #fb7185);
+      color: #ffffff;
+      border: none;
+    }
+
+    /* Visual Preview & Pack */
+    .canvas-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #070a10;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    pre.pack-box {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="studio-logo">
+        <span>🤫</span>
+        <span>Silent Code Composer</span>
+        <span class="silent-badge">100% Silent Build • Play When Done</span>
+      </div>
+      <div class="channel-switcher">
+        <button type="button" id="btnChJoy" class="ch-btn active-joy">🐰 Tiny Joy Beats</button>
+        <button type="button" id="btnChLove" class="ch-btn">🌙 Tiny Love Track</button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center;">
+      <a id="openChannelLink" href="https://www.youtube.com/@TinyJoyBeats" target="_blank" rel="noopener noreferrer" class="btn-action" style="text-decoration:none; padding:7px 12px;">
+        ▶ Open YouTube Channel
+      </a>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <span id="statusText">Tahimik ang studio habang nagko-compose ang code. Pumili ng story at i-click ang "Compose Silently via Code", tapos i-play ang natapos!</span>
+    <span id="nichePill" style="font-weight:700;">Active: Tiny Joy Beats</span>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left: Silent Code Composer + Finished Audio/Video Player -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">1. Silent Code Composer (Walang Ingay Habang Binubuo)</div>
+          <div class="panel-sub">Tahimik na bubuuin ng code ang buong kanta at story arrangement, tapos lalabas sa player sa ibaba</div>
+        </div>
+        <button type="button" id="btnNextStory" class="btn-action" style="padding:6px 11px;">⏭ Next Story Chapter</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="story-banner">
+          <div id="storyTitle" class="story-banner-title">Story Chapter 1/4: Morning Dew</div>
+          <div id="storyDesc" class="story-banner-desc">
+            Unang sinag ng umaga sa bintana—malambot na pagtipa sa kwerdas habang nagsisimulang gumising ang bagong araw nang may magaang puso.
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-box">
+            <label for="selLeadInst">Main Story Instrument</label>
+            <select id="selLeadInst"></select>
+          </div>
+          <div class="field-box">
+            <label for="selPadInst">Warm Harmony Instrument</label>
+            <select id="selPadInst"></select>
+          </div>
+          <div class="field-box">
+            <label for="selScale">Musical Key &amp; Mood</label>
+            <select id="selScale"></select>
+          </div>
+          <div class="field-box">
+            <label for="selDuration">Finished Song Length</label>
+            <select id="selDuration">
+              <option value="1">1 Minute Quick Preview</option>
+              <option value="3" selected>3 Minutes Full Song</option>
+              <option value="5">5 Minutes Full Chapter Track</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="btnComposeSilent" class="btn-compose">
+          🤫 Compose Silently via Code (Generate Finished Song)
+        </button>
+
+        <div class="progress-box">
+          <div class="progress-head">
+            <span id="progLabel">Status: Ready to compose silently</span>
+            <span id="progPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Finished Track Player -->
+        <div class="finished-player">
+          <div class="finished-header">
+            <div>
+              <div id="finishedTitle" class="finished-title">🎧 Finished Track Player (Wala pang na-compose)</div>
+              <div id="finishedMeta" class="finished-meta">I-click ang "Compose Silently via Code" sa itaas para mabuo ang unang kanta</div>
+            </div>
+          </div>
+
+          <audio id="finishedAudio" controls preload="metadata"></audio>
+
+          <div class="action-row">
+            <button type="button" id="btnDownloadWav" class="btn-action btn-gold" disabled>
+              🎵 Download Finished Song (.wav)
+            </button>
+            <button type="button" id="btnBuildVideoFromFinished" class="btn-action btn-pink" disabled>
+              🎬 Build &amp; Download Video (.webm)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Cover Preview & Ready-to-Upload YouTube Pack -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">2. Video Cover &amp; YouTube Upload Pack</div>
+          <div class="panel-sub">Handa na para sa sarili mong pag-upload sa dalawang niche channels</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btnDownloadPng" class="btn-action" style="padding:6px 10px;">🖼️ Cover .png</button>
+          <button type="button" id="btnCopyPack" class="btn-action" style="padding:6px 10px;">📋 Copy Pack</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="canvas-wrap">
+          <canvas id="coverCanvas"></canvas>
+        </div>
+
+        <pre id="ytPackText" class="pack-box"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const INSTRUMENTS = [
+      { id: 'concert-harp', name: 'Concert & Folk Harp', wave: 'triangle', overtone: 2, overGain: 0.13, attack: 0.055, decay: 1.55 },
+      { id: 'reed-organ', name: 'Antique Reed Organ', wave: 'triangle', overtone: 1, overGain: 0.15, attack: 0.095, decay: 1.45 },
+      { id: 'marimba', name: 'Rosewood Marimba', wave: 'sine', overtone: 2, overGain: 0.10, attack: 0.045, decay: 1.15 },
+      { id: 'kalimba', name: 'African Kalimba', wave: 'sine', overtone: 2, overGain: 0.09, attack: 0.045, decay: 1.25 },
+      { id: 'guzheng', name: 'Chinese Guzheng', wave: 'triangle', overtone: 2, overGain: 0.12, attack: 0.05, decay: 1.45 },
+      { id: 'koto', name: 'Japanese Koto', wave: 'triangle', overtone: 2, overGain: 0.10, attack: 0.045, decay: 1.05 },
+      { id: 'shakuhachi', name: 'Bamboo Shakuhachi', wave: 'sine', overtone: 2, overGain: 0.08, attack: 0.10, decay: 1.4 },
+      { id: 'sitar', name: 'Indian Sitar', wave: 'triangle', overtone: 1.5, overGain: 0.11, attack: 0.055, decay: 1.45 },
+      { id: 'gamelan', name: 'Javanese Gamelan', wave: 'sine', overtone: 2, overGain: 0.10, attack: 0.045, decay: 1.5 },
+      { id: 'kulintang', name: 'Mindanao Kulintang', wave: 'sine', overtone: 2, overGain: 0.11, attack: 0.045, decay: 1.3 },
+      { id: 'oud', name: 'Arabic Oud', wave: 'triangle', overtone: 1.5, overGain: 0.10, attack: 0.06, decay: 1.15 },
+      { id: 'santoor', name: 'Persian Santoor', wave: 'triangle', overtone: 2, overGain: 0.11, attack: 0.045, decay: 1.35 },
+      { id: 'lute', name: 'Renaissance Lute', wave: 'triangle', overtone: 2, overGain: 0.12, attack: 0.055, decay: 1.35 },
+      { id: 'celesta', name: '19th-Century Celesta', wave: 'sine', overtone: 2, overGain: 0.11, attack: 0.05, decay: 1.4 },
+      { id: 'music-box', name: 'Swiss Music Box', wave: 'sine', overtone: 2, overGain: 0.10, attack: 0.045, decay: 1.25 }
+    ];
+
+    const SCALES = [
+      { id: 'c-pent', name: 'C Pentatonic (Warm & Peaceful)', freqs: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25] },
+      { id: 'f-lyd', name: 'F Lydian (Dreamy Morning)', freqs: [174.61, 220.00, 261.63, 293.66, 329.63, 440.00] },
+      { id: 'g-mixo', name: 'G Mixolydian (Gentle Breeze)', freqs: [196.00, 220.00, 246.94, 293.66, 329.63, 392.00] },
+      { id: 'a-min', name: 'A Natural Minor (Tender Night)', freqs: [220.00, 246.94, 261.63, 329.63, 349.23, 440.00] },
+      { id: 'd-dor', name: 'D Dorian (Quiet Reflection)', freqs: [293.66, 329.66, 349.23, 440.00, 493.88, 587.33] },
+      { id: 'hirajoshi', name: 'Japanese Hirajoshi (Lantern Rain)', freqs: [261.63, 293.66, 311.13, 392.00, 415.30, 523.25] }
+    ];
+
+    const NICHES = {
+      joy: {
+        id: 'joy',
+        name: 'Tiny Joy Beats',
+        badge: '🐰 Tiny Joy Beats',
+        youtubeUrl: 'https://www.youtube.com/@TinyJoyBeats',
+        accent: '#fb7185',
+        secondary: '#fde68a',
+        bg1: '#1a1528',
+        bg2: '#0d1322',
+        defaultLead: 'concert-harp',
+        defaultPad: 'lute',
+        defaultScale: 'c-pent',
+        stories: [
+          { title: 'Morning Dew', desc: 'Unang sinag ng umaga sa bintana—malambot na pagtipa sa kwerdas habang nagsisimulang gumising ang bagong araw nang may magaang puso.' },
+          { title: 'Sunny Walk', desc: 'Magaan na hakbang sa lilim ng mga puno, may ngiti sa bawat nota habang pinagmamasdan ang mga munting kulay ng umaga.' },
+          { title: 'Lantern Breeze', desc: 'Banayad na hangin sa hapon na may kasamang malambot na harpa at kalimba para sa kalmadong pag-aaral at pahinga.' },
+          { title: 'Golden Dusk', desc: 'Paghagod ng gintong dapithapon—banayad na pagtatapos ng araw na puno ng pasasalamat at katahimikan.' }
+        ]
+      },
+      love: {
+        id: 'love',
+        name: 'Tiny Love Track',
+        badge: '🌙 Tiny Love Track',
+        youtubeUrl: 'https://www.youtube.com/@TinyLoveTrack',
+        accent: '#fbbf24',
+        secondary: '#93c5fd',
+        bg1: '#121a2e',
+        bg2: '#090e1a',
+        defaultLead: 'shakuhachi',
+        defaultPad: 'reed-organ',
+        defaultScale: 'a-min',
+        stories: [
+          { title: 'First Glance', desc: 'Sa unang tingin na tila tumigil ang oras—malambot na chord pad at banayad na melodiya na bumubulong ng tahimik na paghanga.' },
+          { title: 'Midnight Letter', desc: 'Isang liham sa ilalim ng buwan—bawat nota ay parang marahang paghinga at tapat na damdaming hindi kailangang madaliin.' },
+          { title: 'Tender Promise', desc: 'Magkahawak-kamay sa gitna ng gabi—may init ang bawat harmony at malambot na pangakong mananatiling tapat at banayad.' },
+          { title: 'Quiet Forever', desc: 'Payapang pag-ibig na hindi maingay—isang malambot at walang kupas na awit ng pag-aalaga at pagmamahalan.' }
+        ]
+      }
+    };
+
+    const state = {
+      channel: 'joy',
+      storyIndex: 0,
+      composeSeed: 1,
+      isComposing: false,
+      finishedWavBlob: null,
+      finishedWavUrl: null,
+      finishedFilename: '',
+      finishedLabel: ''
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg) {
+      $('statusText').textContent = msg;
+    }
+
+    function setProgress(pct, label) {
+      $('progFill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      $('progPct').textContent = `${Math.round(pct)}%`;
+      if (label) $('progLabel').textContent = label;
+    }
+
+    function getInst(id) {
+      return INSTRUMENTS.find((x) => x.id === id) || INSTRUMENTS[0];
+    }
+
+    function getScale(id) {
+      return SCALES.find((x) => x.id === id) || SCALES[0];
+    }
+
+    function getStory() {
+      const list = NICHES[state.channel].stories;
+      const idx = state.storyIndex % list.length;
+      return { index: idx + 1, total: list.length, ...list[idx] };
+    }
+
+    function buildYouTubePack() {
+      const ch = NICHES[state.channel];
+      const story = getStory();
+      const leadName = getInst($('selLeadInst').value).name;
+      const padName = getInst($('selPadInst').value).name;
+
+      const titles = state.channel === 'joy'
+        ? [
+            `1. ${story.title} — Warm Acoustic Study & Morning Story Beats (${leadName} & ${padName}) | ${ch.name}`,
+            `2. 3-Hour Gentle World Acoustic Flow for Peaceful Focus & Slow Mornings | ${ch.name}`,
+            `3. Morning Dew to Golden Dusk — Calm Acoustic Storytelling | ${ch.name}`
+          ]
+        : [
+            `1. ${story.title} — Romantic Love Story Lullaby & Ancient Harp (${leadName} & ${padName}) | ${ch.name}`,
+            `2. First Glance to Quiet Forever — 3-Hour Soft Romantic Soundscape | ${ch.name}`,
+            `3. Midnight Letter & Tender Promise — Warm Antique Love Melody | ${ch.name}`
+          ];
+
+      const chapters = [];
+      for (let i = 0; i < 36; i++) {
+        const st = ch.stories[i % ch.stories.length];
+        const mins = i * 5;
+        const hh = Math.floor(mins / 60);
+        const mm = mins % 60;
+        const ts = hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}:00` : `${mm}:00`;
+        chapters.push(`${ts} Track ${String(i + 1).padStart(2, '0')} — ${st.title} (${leadName})`);
+      }
+
+      return [
+        `NICHE CHANNEL: ${ch.name} (${ch.youtubeUrl})`,
+        ``,
+        `3 YOUTUBE TITLE CHOICES:`,
+        ...titles,
+        ``,
+        `DESCRIPTION:`,
+        `Welcome to ${ch.badge} 🤍`,
+        `Original story-driven acoustic composition (${story.title}) featuring ${leadName} and ${padName}.`,
+        ``,
+        `3-HOUR SETLIST CHAPTERS:`,
+        ...chapters
+      ].join('\n');
+    }
+
+    function drawCoverCanvas(waveProgress = 0) {
+      const canvas = $('coverCanvas');
+      if (!canvas) return;
+      canvas.width = 1280;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+      const ch = NICHES[state.channel];
+      const story = getStory();
+      const leadName = getInst($('selLeadInst').value).name;
+      const padName = getInst($('selPadInst').value).name;
+
+      const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, ch.bg1);
+      grad.addColorStop(1, ch.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      for (let i = 3; i >= 1; i--) {
+        ctx.beginPath();
+        ctx.arc(640, 320, 100 + i * 44 + Math.sin(waveProgress * Math.PI * 2) * 8, 0, Math.PI * 2);
+        ctx.strokeStyle = i % 2 === 0 ? ch.accent : ch.secondary;
+        ctx.globalAlpha = 0.16 * i;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ch.badge.toUpperCase(), 640, 295);
+
+      ctx.fillStyle = ch.secondary;
+      ctx.font = '600 28px Inter, sans-serif';
+      ctx.fillText(`Chapter ${story.index}: ${story.title}  •  ${leadName} & ${padName}`, 640, 345);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 20px Inter, sans-serif';
+      const shortDesc = story.desc.length > 84 ? story.desc.slice(0, 84) + '…' : story.desc;
+      ctx.fillText(shortDesc, 640, 390);
+
+      // Gentle decorative waveform line at bottom
+      ctx.beginPath();
+      for (let x = 220; x <= 1060; x += 12) {
+        const norm = (x - 220) / 840;
+        const amp = Math.sin(norm * Math.PI) * 26;
+        const y = 560 + Math.sin(norm * 18 + waveProgress * Math.PI * 4) * amp;
+        if (x === 220) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = ch.accent;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    function updateUI() {
+      const ch = NICHES[state.channel];
+      const story = getStory();
+
+      $('btnChJoy').className = state.channel === 'joy' ? 'ch-btn active-joy' : 'ch-btn';
+      $('btnChLove').className = state.channel === 'love' ? 'ch-btn active-love' : 'ch-btn';
+      $('nichePill').textContent = `Active: ${ch.name}`;
+      $('openChannelLink').href = ch.youtubeUrl;
+
+      $('storyTitle').textContent = `Story Chapter ${story.index}/${story.total}: ${story.title}`;
+      $('storyDesc').textContent = story.desc;
+      $('ytPackText').textContent = buildYouTubePack();
+
+      drawCoverCanvas(0);
+    }
+
+    // 100% SILENT OFFLINE CODE COMPOSITION (No speaker noise during build)
+    async function composeSilentlyViaCode() {
+      if (state.isComposing) return;
+      state.isComposing = true;
+      $('btnComposeSilent').disabled = true;
+
+      const ch = NICHES[state.channel];
+      const story = getStory();
+      const leadInst = getInst($('selLeadInst').value);
+      const padInst = getInst($('selPadInst').value);
+      const scale = getScale($('selScale').value);
+      const minutes = Number($('selDuration').value) || 3;
+
+      setProgress(15, `Silently composing "${story.title}" via code (0 speaker noise)...`);
+      setStatus(`🤫 Tahimik na binubuo ng code ang "${story.title}" (${minutes} min) para sa ${ch.name}...`);
+
+      await new Promise((r) => setTimeout(r, 60));
+
+      const SR = 32000;
+      const totalSamples = Math.floor(minutes * 60 * SR);
+      const oc = new OfflineAudioContext(1, totalSamples, SR);
+
+      const lp = oc.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1150;
+      lp.Q.value = 0.4;
+
+      const body = oc.createBiquadFilter();
+      body.type = 'peaking';
+      body.frequency.value = 310;
+      body.gain.value = 3.0;
+
+      const delay = oc.createDelay(1.0);
+      delay.delayTime.value = 0.36;
+      const fb = oc.createGain();
+      fb.gain.value = 0.25;
+      const wet = oc.createGain();
+      wet.gain.value = 0.28;
+
+      const master = oc.createGain();
+      master.gain.value = 0.78;
+
+      lp.connect(body);
+      lp.connect(delay);
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(wet);
+      wet.connect(body);
+      body.connect(master);
+      master.connect(oc.destination);
+
+      const addVoice = (freq, inst, t, dur, gainMult = 1) => {
+        const sf = freq > 520 ? freq * 0.5 : freq;
+        const att = Math.max(0.05, inst.attack);
+        const dec = Math.max(0.85, Math.min(2.4, dur));
+        const peak = (state.channel === 'joy' ? 0.11 : 0.10) * gainMult;
+
+        const osc = oc.createOscillator();
+        osc.type = inst.wave;
+        osc.frequency.setValueAtTime(sf * 0.988, t);
+        osc.frequency.exponentialRampToValueAtTime(sf, t + Math.min(0.14, att * 1.4));
+
+        const env = oc.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(peak, t + att);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+
+        osc.connect(env);
+        env.connect(lp);
+        osc.start(t);
+        osc.stop(t + att + dec + 0.05);
+
+        if (inst.overtone && inst.overGain) {
+          const over = oc.createOscillator();
+          over.type = 'sine';
+          const oFreq = sf * inst.overtone;
+          over.frequency.setValueAtTime(oFreq > 600 ? oFreq * 0.5 : oFreq, t);
+          const oEnv = oc.createGain();
+          oEnv.gain.setValueAtTime(0.0001, t);
+          oEnv.gain.linearRampToValueAtTime(peak * inst.overGain, t + att * 1.3);
+          oEnv.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+          over.connect(oEnv);
+          oEnv.connect(lp);
+          over.start(t);
+          over.stop(t + att + dec + 0.05);
+        }
+      };
+
+      const bpm = (state.channel === 'joy' ? 60 : 52) + ((state.storyIndex + state.composeSeed) % 4);
+      const beatSec = 60 / bpm;
+      const phraseShifts = [0, -2, 2, -1];
+      const melodyContour = state.channel === 'love'
+        ? [0, 1, 2, 3, 2, 1, 2, 4, 3, 2, 1, 2, 3, 2, 1, 0]
+        : [0, 2, 3, 2, 4, 3, 5, 3, 2, 4, 5, 4, 3, 2, 1, 0];
+
+      let phraseIdx = 0;
+      for (let t = 0.2; t < minutes * 60 - 4.5; t += beatSec * 8, phraseIdx++) {
+        const shift = phraseShifts[phraseIdx % 4];
+        const ratio = Math.pow(2, shift / 12);
+        const rootIdx = (phraseIdx + state.composeSeed) % scale.freqs.length;
+        const thirdIdx = (rootIdx + 2) % scale.freqs.length;
+        const fifthIdx = (rootIdx + 4) % scale.freqs.length;
+
+        // Warm Chord Pad (Beat 0 & Beat 4)
+        addVoice(scale.freqs[rootIdx] * 0.5 * ratio, padInst, t, beatSec * 4.2, 0.85);
+        addVoice(scale.freqs[thirdIdx] * ratio, padInst, t + 0.05, beatSec * 4.0, 0.65);
+        addVoice(scale.freqs[fifthIdx] * ratio, padInst, t + 0.10, beatSec * 4.0, 0.60);
+
+        addVoice(scale.freqs[thirdIdx] * 0.5 * ratio, padInst, t + beatSec * 4, beatSec * 4.0, 0.80);
+        addVoice(scale.freqs[fifthIdx] * ratio, padInst, t + beatSec * 4.05, beatSec * 3.8, 0.60);
+
+        // Singing Story Melody
+        for (let step = 0; step < 8; step++) {
+          const at = t + step * beatSec;
+          const mIdx = (melodyContour[(phraseIdx * 3 + step) % melodyContour.length] + (state.composeSeed % 2)) % scale.freqs.length;
+          addVoice(scale.freqs[mIdx] * ratio, leadInst, at, beatSec * 1.9, 1.0);
+        }
+      }
+
+      setProgress(65, 'Encoding finished master audio (.wav)...');
+      const renderedBuffer = await oc.startRendering();
+      const chData = renderedBuffer.getChannelData(0);
+
+      const wavView = new DataView(new ArrayBuffer(44 + chData.length * 2));
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) wavView.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      wavView.setUint32(4, 36 + chData.length * 2, true);
+      writeStr(8, 'WAVEfmt ');
+      wavView.setUint32(16, 16, true);
+      wavView.setUint16(20, 1, true);
+      wavView.setUint16(22, 1, true);
+      wavView.setUint32(24, SR, true);
+      wavView.setUint32(28, SR * 2, true);
+      wavView.setUint16(32, 2, true);
+      wavView.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      wavView.setUint32(40, chData.length * 2, true);
+
+      for (let i = 0; i < chData.length; i++) {
+        wavView.setInt16(44 + i * 2, Math.max(-1, Math.min(1, chData[i])) * 32767, true);
+      }
+
+      if (state.finishedWavUrl) URL.revokeObjectURL(state.finishedWavUrl);
+      state.finishedWavBlob = new Blob([wavView], { type: 'audio/wav' });
+      state.finishedWavUrl = URL.createObjectURL(state.finishedWavBlob);
+      state.finishedFilename = `${ch.id}-${story.title.toLowerCase().replace(/\s+/g, '-')}-${minutes}min.wav`;
+      state.finishedLabel = `${ch.name} — ${story.title} (${leadInst.name} & ${padInst.name}, ${minutes} min)`;
+
+      const audioEl = $('finishedAudio');
+      audioEl.src = state.finishedWavUrl;
+      $('finishedTitle').textContent = `✓ Tapos Na: ${story.title} (${minutes} Mins)`;
+      $('finishedMeta').textContent = `${leadInst.name} + ${padInst.name} • ${scale.name} • Ready to Play or Download`;
+
+      $('btnDownloadWav').disabled = false;
+      $('btnBuildVideoFromFinished').disabled = false;
+      state.composeSeed += 1;
+
+      setProgress(100, `✓ Tapos nang mabuo nang tahimik: ${state.finishedFilename}`);
+      setStatus(`✓ Tapos nang mag-compose nang tahimik! Puwede mo nang i-play sa player sa ibaba o i-download.`);
+
+      state.isComposing = false;
+      $('btnComposeSilent').disabled = false;
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    async function buildAndDownloadVideoFromFinished() {
+      if (!state.finishedWavUrl) return;
+      const canvas = $('coverCanvas');
+      if (!window.MediaRecorder || !canvas.captureStream) {
+        setStatus('Hindi suportado ng browser na ito ang video export.');
+        return;
+      }
+
+      $('btnBuildVideoFromFinished').disabled = true;
+      const ch = NICHES[state.channel];
+      const story = getStory();
+      const clipSec = 20;
+
+      const tempAudio = new Audio(state.finishedWavUrl);
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const src = ctx.createMediaElementSource(tempAudio);
+      const dest = ctx.createMediaStreamDestination();
+      src.connect(dest);
+
+      const stream = canvas.captureStream(30);
+      dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+        ? 'video/webm;codecs=vp9,opus'
+        : MediaRecorder.isTypeSupported('video/webm')
+          ? 'video/webm'
+          : '';
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const startT = Date.now();
+      let animId = null;
+      const renderLoop = () => {
+        const elapsed = (Date.now() - startT) / 1000;
+        const pct = Math.min(98, (elapsed / clipSec) * 100);
+        setProgress(pct, `Building silent video file (${Math.min(clipSec, Math.floor(elapsed))}s / ${clipSec}s)...`);
+        drawCoverCanvas((elapsed % 4) / 4);
+        if (elapsed < clipSec) {
+          animId = requestAnimationFrame(renderLoop);
+        }
+      };
+
+      recorder.onstop = () => {
+        if (animId) cancelAnimationFrame(animId);
+        tempAudio.pause();
+        ctx.close().catch(() => {});
+        const blob = new Blob(chunks, { type: mime || 'video/webm' });
+        const vName = `${ch.id}-${story.title.toLowerCase().replace(/\s+/g, '-')}-video.webm`;
+        downloadBlob(blob, vName);
+        setProgress(100, `✓ Downloaded Video: ${vName}`);
+        setStatus(`✓ Na-download na ang kumpletong video (${vName}) nang walang ingay habang ginagawa!`);
+        $('btnBuildVideoFromFinished').disabled = false;
+      };
+
+      setStatus('🎬 Tahimik na binubuo ang video (.webm) mula sa natapos mong kanta...');
+      recorder.start(500);
+      await tempAudio.play();
+      renderLoop();
+
+      setTimeout(() => {
+        if (recorder.state === 'recording') recorder.stop();
+      }, clipSec * 1000);
+    }
+
+    function initSelects() {
+      [$('selLeadInst'), $('selPadInst')].forEach((sel) => {
+        sel.innerHTML = '';
+        INSTRUMENTS.forEach((inst) => {
+          const opt = document.createElement('option');
+          opt.value = inst.id;
+          opt.textContent = inst.name;
+          sel.appendChild(opt);
+        });
+      });
+
+      const scaleSel = $('selScale');
+      scaleSel.innerHTML = '';
+      SCALES.forEach((sc) => {
+        const opt = document.createElement('option');
+        opt.value = sc.id;
+        opt.textContent = sc.name;
+        scaleSel.appendChild(opt);
+      });
+
+      applyNicheDefaults('joy');
+    }
+
+    function applyNicheDefaults(chId) {
+      state.channel = chId;
+      const ch = NICHES[chId];
+      $('selLeadInst').value = ch.defaultLead;
+      $('selPadInst').value = ch.defaultPad;
+      $('selScale').value = ch.defaultScale;
+      updateUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initSelects();
+
+      $('btnChJoy').addEventListener('click', () => {
+        applyNicheDefaults('joy');
+        setStatus('Lumipat sa Tiny Joy Beats. Handa nang mag-compose nang tahimik.');
+      });
+      $('btnChLove').addEventListener('click', () => {
+        applyNicheDefaults('love');
+        setStatus('Lumipat sa Tiny Love Track. Handa nang mag-compose nang tahimik.');
+      });
+
+      $('btnNextStory').addEventListener('click', () => {
+        state.storyIndex += 1;
+        updateUI();
+        setStatus(`Lumipat sa story chapter: ${getStory().title}.`);
+      });
+
+      [$('selLeadInst'), $('selPadInst'), $('selScale')].forEach((el) => {
+        el.addEventListener('change', updateUI);
+      });
+
+      $('btnComposeSilent').addEventListener('click', composeSilentlyViaCode);
+
+      $('btnDownloadWav').addEventListener('click', () => {
+        if (state.finishedWavBlob) {
+          downloadBlob(state.finishedWavBlob, state.finishedFilename);
+          setStatus(`✓ Na-download ang ${state.finishedFilename}.`);
+        }
+      });
+
+      $('btnBuildVideoFromFinished').addEventListener('click', buildAndDownloadVideoFromFinished);
+
+      $('btnDownloadPng').addEventListener('click', () => {
+        $('coverCanvas').toBlob((blob) => {
+          if (blob) {
+            const name = `${NICHES[state.channel].id}-${getStory().title.toLowerCase().replace(/\s+/g, '-')}-cover.png`;
+            downloadBlob(blob, name);
+            setStatus(`✓ Na-download ang cover image (${name}).`);
+          }
+        }, 'image/png');
+      });
+
+      $('btnCopyPack').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = $('ytPackText').textContent;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        setStatus('✓ Na-copy ang YouTube Titles, Description at Chapters.');
+      });
+    });
+  </script>
+</body>
+</html>
