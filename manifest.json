@@ -1,0 +1,16 @@
+{
+"name": "Silent Code Composer — Tiny Joy Beats & Tiny Love Track",
+"short_name": "Silent Composer",
+"description": "Silent code-based music and video story composer for Tiny Joy Beats and Tiny Love Track—generates warm acoustic and world-instrument tracks offline without playback noise, complete with finished track player, video export, and YouTube upload packs.",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"background_color": "#090c12",
+"theme_color": "#090c12",
+"orientation": "any",
+"categories": [
+"music",
+"entertainment",
+"lifestyle"
+]
+}
