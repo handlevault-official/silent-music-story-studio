@@ -1,0 +1,27 @@
+OS & Editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+Local rendered songs, videos & cover exports (keep GitHub repo clean & lightweight)
+*.wav
+*.webm
+*.mp3
+*.m4a
+*.ogg
+*.mp4
+*.mov
+*.png
+*.zip
+Logs & temporary build/cache folders
+.log
+npm-debug.log
+yarn-debug.log*
+yarn-error.log*
+.cache/
+dist/
+build/
